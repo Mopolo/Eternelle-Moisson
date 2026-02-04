@@ -17,8 +17,17 @@
             margin-right: 5px;
         }
 
-        tbody tr {
+        /*tbody tr {
             cursor: pointer;
+        }*/
+        .btn-inverse {
+            background-color: #6D264C;
+            border-color: #080808;
+            color: white;
+        }
+        /* Ajoute un décalage lors du scroll pour compenser la navbar (environ 60px à 70px) */
+        [id^="zone-"], [id^="donjon-"] {
+            scroll-margin-top: 70px;
         }
     </style>
 </head>
@@ -42,6 +51,8 @@
                     <li ng-class="{active: appCtrl.sorting == 0}"><a href="#" ng-click="appCtrl.chooseSorting(0)">Ordre alphabétique</a></li>
                     <li ng-class="{active: appCtrl.sorting == 1}"><a href="#" ng-click="appCtrl.chooseSorting(1)">Zones</a></li>
                     <li ng-class="{active: appCtrl.sorting == 2}"><a href="#" ng-click="appCtrl.chooseSorting(2)">Étapes</a></li>
+                    <li ng-class="{active: appCtrl.sorting == 3}"><a href="#" ng-click="appCtrl.chooseSorting(3)">Familles</a></li>
+                    <li ng-class="{active: appCtrl.sorting == 4}"><a href="#" ng-click="appCtrl.chooseSorting(4)">Donjons</a></li>
                 </ul>
                 <ul class="nav navbar-nav navbar-right">
                     <li><a href="#" data-toggle="modal" data-target="#saveModal">Sauvegarde</a></li>
@@ -62,8 +73,10 @@
                                 Monstres : {{ appCtrl.owned('monster') }}/{{ appCtrl.total('monster') }}
 
                                 <div class="progress">
-                                    <div class="progress-bar progress-bar-primary progress-bar-striped" role="progressbar" aria-valuenow="{{ appCtrl.ownedPercentage('monster') }}" aria-valuemin="0" aria-valuemax="100" style="min-width: 2em; width: {{ appCtrl.ownedPercentage('monster') }}%;">
-                                    {{ appCtrl.ownedPercentage('monster') }}%
+                                    <div class="progress-bar progress-bar-primary progress-bar-striped"
+                                        role="progressbar" aria-valuenow="{{ appCtrl.stats.monster.percent }}"
+                                        aria-valuemin="0" aria-valuemax="100" style="min-width: 2em; width: {{ appCtrl.stats.monster.percent }}%;">
+                                    {{ appCtrl.stats.monster.percent }}%
                                     </div>
                                 </div>
                             </div>
@@ -71,8 +84,10 @@
                                 Boss : {{ appCtrl.owned('boss') }}/{{ appCtrl.total('boss') }}
 
                                 <div class="progress">
-                                    <div class="progress-bar progress-bar-primary progress-bar-striped" role="progressbar" aria-valuenow="{{ appCtrl.ownedPercentage('boss') }}" aria-valuemin="0" aria-valuemax="100" style="min-width: 2em; width: {{ appCtrl.ownedPercentage('boss') }}%;">
-                                    {{ appCtrl.ownedPercentage('boss') }}%
+                                    <div class="progress-bar progress-bar-primary progress-bar-striped"
+                                    role="progressbar" aria-valuenow="{{ appCtrl.stats.boss.percent }}"
+                                    aria-valuemin="0" aria-valuemax="100" style="min-width: 2em; width: {{ appCtrl.stats.boss.percent }}%;">
+                                    {{ appCtrl.stats.boss.percent }}%
                                     </div>
                                 </div>
                             </div>
@@ -80,8 +95,10 @@
                                 Archimonstres : {{ appCtrl.owned('archi') }}/{{ appCtrl.total('archi') }}
 
                                 <div class="progress">
-                                    <div class="progress-bar progress-bar-primary progress-bar-striped" role="progressbar" aria-valuenow="{{ appCtrl.ownedPercentage('archi') }}" aria-valuemin="0" aria-valuemax="100" style="min-width: 2em; width: {{ appCtrl.ownedPercentage('archi') }}%;">
-                                    {{ appCtrl.ownedPercentage('archi') }}%
+                                    <div class="progress-bar progress-bar-primary progress-bar-striped"
+                                    role="progressbar" aria-valuenow="{{ appCtrl.stats.archi.percent }}"
+                                    aria-valuemin="0" aria-valuemax="100" style="min-width: 2em; width: {{ appCtrl.stats.archi.percent }}%;">
+                                    {{ appCtrl.stats.archi.percent }}%
                                     </div>
                                 </div>
                             </div>
@@ -89,8 +106,10 @@
                                 Etapes : {{ appCtrl.completedSteps() }}/{{ appCtrl.totalSteps }}
 
                                 <div class="progress">
-                                    <div class="progress-bar progress-bar-primary progress-bar-striped" role="progressbar" aria-valuenow="{{ appCtrl.ownedPercentage('archi') }}" aria-valuemin="0" aria-valuemax="100" style="min-width: 2em; width: {{ appCtrl.ownedPercentage('archi') }}%;">
-                                    {{ appCtrl.ownedPercentage('archi') }}%
+                                    <div class="progress-bar progress-bar-primary progress-bar-striped"
+                                    role="progressbar" aria-valuenow="{{ appCtrl.stats.steps.percent }}"
+                                    aria-valuemin="0" aria-valuemax="100" style="min-width: 2em; width: {{ appCtrl.stats.steps.percent }}%;">
+                                    {{ appCtrl.stats.steps.percent }}%
                                     </div>
                                 </div>
                             </div>
@@ -103,16 +122,40 @@
                         Total : {{ appCtrl.owned() }}/{{ appCtrl.monsters.length }}
 
                         <div class="progress">
-                            <div class="progress-bar progress-bar-primary progress-bar-striped" role="progressbar" aria-valuenow="{{ appCtrl.ownedPercentage() }}" aria-valuemin="0" aria-valuemax="100" style="min-width: 2em; width: {{ appCtrl.ownedPercentage() }}%;">
-                            {{ appCtrl.ownedPercentage() }}%
+                            <div class="progress-bar progress-bar-primary progress-bar-striped"
+                            role="progressbar" aria-valuenow="{{ appCtrl.stats.total.percent }}"
+                            style="min-width: 2em; width: {{ appCtrl.stats.total.percent }}%;">
+                            {{ appCtrl.stats.total.percent }}%
                             </div>
                         </div>
                     </div>
                 </div>
 
+                <!-- ORDRE ALPHABETIQUE -->
                 <div ng-if="appCtrl.sorting == 0">
-
                     <div>
+                        <div class="form-group">
+                            <label>Nombre de personnages</label>
+                            <div style="display:flex; gap:6px; align-items:center; width:180px;">
+                                <input type="number"
+                                    min="1"
+                                    class="form-control"
+                                    ng-disabled="appCtrl.nbPersosLocked"
+                                    ng-model="appCtrl.nbPersos"
+                                    ng-change="appCtrl.saveNbPersos()">
+
+                                <button class="btn"
+                                        ng-class="{
+                                        'btn-default': !appCtrl.nbPersosLocked,
+                                        'btn-inverse': appCtrl.nbPersosLocked
+                                        }"
+                                        ng-click="appCtrl.toggleNbPersosLock()"
+                                        title="Verrouiller">
+
+                                    <span class="glyphicon glyphicon-lock"></span>
+                                </button>
+                            </div>
+                        </div>
                         <div class="checkbox">
                             <label>
                                 <input type="checkbox" ng-model="appCtrl.displayOwnedMonsters" ng-change="appCtrl.toggleOwnedMonsters()" /> Masquer les monstres possédés
@@ -131,12 +174,34 @@
                                     <th>Nom</th>
                                     <th>Étape</th>
                                     <th>Zones</th>
+                                    <th>Donjons</th>
                                 </tr>
                             </thead>
 
                             <tbody>
-                                <tr ng-repeat="monster in appCtrl.monsters | orderBy:'name' | filter:search" ng-class="{success: appCtrl.isOwned(monster)}" ng-click="appCtrl.toggleMonster(monster)" ng-hide="appCtrl.displayOwnedMonsters && appCtrl.isOwned(monster)">
-                                    <td><input type="checkbox" ng-checked="appCtrl.isOwned(monster)" /></td>
+                                <tr ng-repeat="monster in appCtrl.monsters | orderBy:'name' | filter:search track by monster.id"
+                                    ng-class="{success: appCtrl.isOwned(monster)}"
+                                    ng-hide="appCtrl.displayOwnedMonsters && appCtrl.isOwned(monster)">
+
+                                    <td ng-click="$event.stopPropagation()" style="width: 160px; vertical-align: middle;">
+                                        <div style="display: flex; align-items: center; gap: 4px;">
+                                            <button class="btn btn-xs btn-default" 
+                                                    style="height: 26px;" 
+                                                    ng-click="appCtrl.minMonster(monster)">min</button>
+                                                    
+                                            <button class="btn btn-xs btn-default" 
+                                                    style="height: 26px;" 
+                                                    ng-click="appCtrl.maxMonster(monster)">max</button>
+
+                                            <input type="number"
+                                                min="0"
+                                                max="{{appCtrl.nbPersos}}"
+                                                style="width: 45px; height: 26px; padding: 2px 5px;"
+                                                class="form-control input-sm"
+                                                ng-model="monster._count"
+                                                ng-change="appCtrl.setCount(monster, monster._count)"/>
+                                        </div>
+                                    </td>
                                     <td>
                                         <i class="glyphicon glyphicon-star" ng-if="monster.type == 'boss'"></i>
                                         <i class="glyphicon glyphicon-fire" ng-if="monster.type == 'archi'"></i>
@@ -144,7 +209,20 @@
                                     </td>
                                     <td>{{ monster.step }}</td>
                                     <td>
-                                        <span class="label label-primary" ng-repeat="zone in monster.zones">{{ zone }}</span>
+                                        <span class="label label-primary" 
+                                            ng-repeat="zone in monster.zones" 
+                                            ng-click="$event.stopPropagation(); appCtrl.goToSorting(1, zone)" 
+                                            style="cursor: pointer; display: inline-block; margin-bottom: 2px;">
+                                            {{ zone }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="label label-info" 
+                                            ng-repeat="d in monster.donjon" 
+                                            ng-click="$event.stopPropagation(); appCtrl.goToSorting(4, d)" 
+                                            style="cursor: pointer; display: inline-block; margin-bottom: 2px;">
+                                            {{ d }}
+                                        </span>
                                     </td>
                                 </tr>
                             </tbody>
@@ -153,13 +231,40 @@
 
                 </div>
 
+                <!-- ZONES -->
                 <div ng-if="appCtrl.sorting == 1">
+                    <div class="form-group">
+                        <label>Nombre de personnages</label>
+                        <div style="display:flex; gap:6px; align-items:center; width:180px;">
+                            <input type="number"
+                                min="1"
+                                class="form-control"
+                                ng-disabled="appCtrl.nbPersosLocked"
+                                ng-model="appCtrl.nbPersos"
+                                ng-change="appCtrl.saveNbPersos()">
+
+                            <button class="btn"
+                                    ng-class="{
+                                    'btn-default': !appCtrl.nbPersosLocked,
+                                    'btn-inverse': appCtrl.nbPersosLocked
+                                    }"
+                                    ng-click="appCtrl.toggleNbPersosLock()"
+                                    title="Verrouiller">
+
+                                <span class="glyphicon glyphicon-lock"></span>
+                            </button>
+                        </div>
+                    </div>
                     <div class="checkbox">
                         <label>
                             <input type="checkbox" ng-model="appCtrl.displayFinishedZones" ng-change="appCtrl.toggleFinishedZones()" /> Masquer les zones terminées
                         </label>
                     </div>
-                    <div class="panel panel-default" ng-repeat="(zone, monsters) in appCtrl.zones" ng-hide="appCtrl.displayFinishedZones && appCtrl.owned(false, zone) == appCtrl.total(false, zone)">
+                    <div id="zone-{{zone}}" 
+                        class="panel panel-default" 
+                        ng-repeat="(zone, monsters) in appCtrl.zones" 
+                        ng-hide="appCtrl.displayFinishedZones && (appCtrl.owned(false, zone) == appCtrl.total(false, zone)) && appCtrl.forcedZone !== zone">
+
                         <div class="panel-heading">
                             {{ zone }} ({{ appCtrl.owned(false, zone) }}/{{ appCtrl.total(false, zone) }})
 
@@ -176,12 +281,33 @@
                                     <th>Nom</th>
                                     <th>Étape</th>
                                     <th>Zones</th>
+                                    <th>Donjons</th>
                                 </tr>
                             </thead>
 
                             <tbody>
-                                <tr ng-repeat="monster in monsters" ng-class="{success: appCtrl.isOwned(monster)}" ng-click="appCtrl.toggleMonster(monster)">
-                                    <td><input type="checkbox" ng-checked="appCtrl.isOwned(monster)" /></td>
+                                <tr ng-repeat="monster in monsters track by monster.id"
+                                    ng-class="{success: appCtrl.isOwned(monster)}">
+
+                                    <td ng-click="$event.stopPropagation()" style="width: 160px; vertical-align: middle;">
+                                        <div style="display: flex; align-items: center; gap: 4px;">
+                                            <button class="btn btn-xs btn-default" 
+                                                    style="height: 26px;" 
+                                                    ng-click="appCtrl.minMonster(monster)">min</button>
+                                                    
+                                            <button class="btn btn-xs btn-default" 
+                                                    style="height: 26px;" 
+                                                    ng-click="appCtrl.maxMonster(monster)">max</button>
+                                                    
+                                            <input type="number"
+                                                min="0"
+                                                max="{{appCtrl.nbPersos}}"
+                                                style="width: 45px; height: 26px; padding: 2px 5px;"
+                                                class="form-control input-sm"
+                                                ng-model="monster._count"
+                                                ng-change="appCtrl.setCount(monster, monster._count)"/>
+                                        </div>
+                                    </td>
                                     <td>
                                         <i class="glyphicon glyphicon-star" ng-if="monster.type == 'boss'"></i>
                                         <i class="glyphicon glyphicon-fire" ng-if="monster.type == 'archi'"></i>
@@ -189,7 +315,20 @@
                                     </td>
                                     <td>{{ monster.step }}</td>
                                     <td>
-                                        <span class="label label-primary" ng-repeat="zone in monster.zones">{{ zone }}</span>
+                                        <span class="label label-primary" 
+                                            ng-repeat="zone in monster.zones" 
+                                            ng-click="$event.stopPropagation(); appCtrl.goToSorting(1, zone)" 
+                                            style="cursor: pointer; display: inline-block; margin-bottom: 2px;">
+                                            {{ zone }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="label label-info" 
+                                            ng-repeat="d in monster.donjon" 
+                                            ng-click="$event.stopPropagation(); appCtrl.goToSorting(4, d)" 
+                                            style="cursor: pointer; display: inline-block; margin-bottom: 2px;">
+                                            {{ d }}
+                                        </span>
                                     </td>
                                 </tr>
                             </tbody>
@@ -197,13 +336,39 @@
                     </div>
                 </div>
 
+                <!-- ETAPES -->
                 <div ng-if="appCtrl.sorting == 2">
+                    <div class="form-group">
+                        <label>Nombre de personnages</label>
+                        <div style="display:flex; gap:6px; align-items:center; width:180px;">
+                            <input type="number"
+                                min="1"
+                                class="form-control"
+                                ng-disabled="appCtrl.nbPersosLocked"
+                                ng-model="appCtrl.nbPersos"
+                                ng-change="appCtrl.saveNbPersos()">
+
+                            <button class="btn"
+                                    ng-class="{
+                                    'btn-default': !appCtrl.nbPersosLocked,
+                                    'btn-inverse': appCtrl.nbPersosLocked
+                                    }"
+                                    ng-click="appCtrl.toggleNbPersosLock()"
+                                    title="Verrouiller">
+
+                                <span class="glyphicon glyphicon-lock"></span>
+                            </button>
+                        </div>
+                    </div>
                     <div class="checkbox">
                         <label>
                             <input type="checkbox" ng-model="appCtrl.displayFinishedSteps" ng-change="appCtrl.toggleFinishedSteps()" /> Masquer les étapes terminées
                         </label>
                     </div>
-                    <div class="panel panel-default" ng-repeat="(step, monsters) in appCtrl.steps" ng-hide="step == 0 || (appCtrl.displayFinishedSteps && appCtrl.owned(false, false, step) == appCtrl.total(false, false, step))">
+                    <div class="panel panel-default"
+                        ng-repeat="(step, monsters) in appCtrl.steps"
+                        ng-hide="step == 0 || (appCtrl.displayFinishedSteps && appCtrl.owned(false, false, step) == appCtrl.total(false, false, step))">
+
                         <div class="panel-heading">
                             Étape {{ step }} ({{ appCtrl.owned(false, false, step) }}/{{ appCtrl.total(false, false, step) }})
 
@@ -219,19 +384,276 @@
                                     <th style="width:50px;">Possédé</th>
                                     <th>Nom</th>
                                     <th>Zones</th>
+                                    <th>Donjons</th>
                                 </tr>
                             </thead>
 
                             <tbody>
-                                <tr ng-repeat="monster in monsters" ng-class="{success: appCtrl.isOwned(monster)}" ng-click="appCtrl.toggleMonster(monster)">
-                                    <td><input type="checkbox" ng-checked="appCtrl.isOwned(monster)" /></td>
+                                <tr ng-repeat="monster in monsters track by monster.id"
+                                    ng-class="{success: appCtrl.isOwned(monster)}">
+
+                                    <td ng-click="$event.stopPropagation()" style="width: 160px; vertical-align: middle;">
+                                        <div style="display: flex; align-items: center; gap: 4px;">
+                                            <button class="btn btn-xs btn-default" 
+                                                    style="height: 26px;" 
+                                                    ng-click="appCtrl.minMonster(monster)">min</button>
+                                                    
+                                            <button class="btn btn-xs btn-default" 
+                                                    style="height: 26px;" 
+                                                    ng-click="appCtrl.maxMonster(monster)">max</button>
+                                                    
+                                            <input type="number"
+                                                min="0"
+                                                max="{{appCtrl.nbPersos}}"
+                                                style="width: 45px; height: 26px; padding: 2px 5px;"
+                                                class="form-control input-sm"
+                                                ng-model="monster._count"
+                                                ng-change="appCtrl.setCount(monster, monster._count)"/>
+                                        </div>
+                                    </td>
                                     <td>
                                         <i class="glyphicon glyphicon-star" ng-if="monster.type == 'boss'"></i>
                                         <i class="glyphicon glyphicon-fire" ng-if="monster.type == 'archi'"></i>
                                         {{ monster.name }}
                                     </td>
                                     <td>
-                                        <span class="label label-primary" ng-repeat="zone in monster.zones">{{ zone }}</span>
+                                        <span class="label label-primary" 
+                                            ng-repeat="zone in monster.zones" 
+                                            ng-click="$event.stopPropagation(); appCtrl.goToSorting(1, zone)" 
+                                            style="cursor: pointer; display: inline-block; margin-bottom: 2px;">
+                                            {{ zone }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="label label-info" 
+                                            ng-repeat="d in monster.donjon" 
+                                            ng-click="$event.stopPropagation(); appCtrl.goToSorting(4, d)" 
+                                            style="cursor: pointer; display: inline-block; margin-bottom: 2px;">
+                                            {{ d }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- FAMILLES -->
+                <div ng-if="appCtrl.sorting == 3">
+                    <div class="form-group">
+                        <label>Nombre de personnages</label>
+                        <div style="display:flex; gap:6px; align-items:center; width:180px;">
+                            <input type="number"
+                                min="1"
+                                class="form-control"
+                                ng-disabled="appCtrl.nbPersosLocked"
+                                ng-model="appCtrl.nbPersos"
+                                ng-change="appCtrl.saveNbPersos()">
+
+                            <button class="btn"
+                                    ng-class="{
+                                    'btn-default': !appCtrl.nbPersosLocked,
+                                    'btn-inverse': appCtrl.nbPersosLocked
+                                    }"
+                                    ng-click="appCtrl.toggleNbPersosLock()"
+                                    title="Verrouiller">
+
+                                <span class="glyphicon glyphicon-lock"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="checkbox">
+                        <label>
+                            <input type="checkbox"
+                                ng-model="appCtrl.displayFinishedFamilles"
+                                ng-change="appCtrl.toggleFinishedFamilles()" />
+                            Masquer les familles terminées
+                        </label>
+                    </div>
+
+                    <div class="panel panel-default"
+                        ng-repeat="(famille, monsters) in appCtrl.familles"
+                        ng-hide="appCtrl.displayFinishedFamilles &&
+                                appCtrl.owned(false,false,false,famille) ==
+                                appCtrl.total(false,false,false,famille)">
+
+                        <div class="panel-heading">
+                            {{ famille }} ({{ appCtrl.owned(false,false,false,famille) }}/{{ appCtrl.total(false,false,false,famille) }})
+
+                            <div class="pull-right">
+                                <button class="btn btn-info btn-xs"
+                                        ng-click="appCtrl.toggleFamille(famille)">
+                                    Tout <span ng-if="appCtrl.owned(false,false,false,famille) == appCtrl.total(false,false,false,famille)">dé</span>cocher
+                                </button>
+                            </div>
+                        </div>
+
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th style="width:50px;">Possédé</th>
+                                    <th>Nom</th>
+                                    <th>Étape</th>
+                                    <th>Zones</th>
+                                    <th>Donjons</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr ng-repeat="monster in monsters track by monster.id"
+                                    ng-class="{success: appCtrl.isOwned(monster)}">
+
+                                    <td ng-click="$event.stopPropagation()" style="width: 160px; vertical-align: middle;">
+                                        <div style="display: flex; align-items: center; gap: 4px;">
+                                            <button class="btn btn-xs btn-default" 
+                                                    style="height: 26px;" 
+                                                    ng-click="appCtrl.minMonster(monster)">min</button>
+                                                    
+                                            <button class="btn btn-xs btn-default" 
+                                                    style="height: 26px;" 
+                                                    ng-click="appCtrl.maxMonster(monster)">max</button>
+                                                    
+                                            <input type="number"
+                                                min="0"
+                                                max="{{appCtrl.nbPersos}}"
+                                                style="width: 45px; height: 26px; padding: 2px 5px;"
+                                                class="form-control input-sm"
+                                                ng-model="monster._count"
+                                                ng-change="appCtrl.setCount(monster, monster._count)"/>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <i class="glyphicon glyphicon-star" ng-if="monster.type == 'boss'"></i>
+                                        <i class="glyphicon glyphicon-fire" ng-if="monster.type == 'archi'"></i>
+                                        {{ monster.name }}
+                                    </td>
+                                    <td>{{ monster.step }}</td>
+                                    <td>
+                                        <span class="label label-primary" 
+                                            ng-repeat="zone in monster.zones" 
+                                            ng-click="$event.stopPropagation(); appCtrl.goToSorting(1, zone)" 
+                                            style="cursor: pointer; display: inline-block; margin-bottom: 2px;">
+                                            {{ zone }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="label label-info" 
+                                            ng-repeat="d in monster.donjon" 
+                                            ng-click="$event.stopPropagation(); appCtrl.goToSorting(4, d)" 
+                                            style="cursor: pointer; display: inline-block; margin-bottom: 2px;">
+                                            {{ d }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- DONJONS -->
+                <div ng-if="appCtrl.sorting == 4">
+                    <div class="form-group">
+                        <label>Nombre de personnages</label>
+                        <div style="display:flex; gap:6px; align-items:center; width:180px;">
+                            <input type="number"
+                                min="1"
+                                class="form-control"
+                                ng-disabled="appCtrl.nbPersosLocked"
+                                ng-model="appCtrl.nbPersos"
+                                ng-change="appCtrl.saveNbPersos()">
+
+                            <button class="btn"
+                                    ng-class="{
+                                    'btn-default': !appCtrl.nbPersosLocked,
+                                    'btn-inverse': appCtrl.nbPersosLocked
+                                    }"
+                                    ng-click="appCtrl.toggleNbPersosLock()"
+                                    title="Verrouiller">
+
+                                <span class="glyphicon glyphicon-lock"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="checkbox">
+                        <label>
+                            <input type="checkbox"
+                                ng-model="appCtrl.displayFinishedDonjons"
+                                ng-change="appCtrl.toggleFinishedDonjons()" />
+                            Masquer les donjons terminés
+                        </label>
+                    </div>
+
+                    <div id="donjon-{{donjon}}" 
+                        class="panel panel-default" 
+                        ng-repeat="(donjon, monsters) in appCtrl.donjons" 
+                        ng-hide="appCtrl.displayFinishedDonjons && (appCtrl.owned(false,false,false,false,donjon) == appCtrl.total(false,false,false,false,donjon)) && appCtrl.forcedDonjon !== donjon">
+
+                        <div class="panel-heading">
+                            {{ donjon }} ({{ appCtrl.owned(false,false,false,false,donjon) }}/{{ appCtrl.total(false,false,false,false,donjon) }})
+
+                            <div class="pull-right">
+                                <button class="btn btn-info btn-xs"
+                                        ng-click="appCtrl.toggleDonjon(donjon)">
+                                    Tout <span ng-if="appCtrl.owned(false,false,false,false,donjon) == appCtrl.total(false,false,false,false,donjon)">dé</span>cocher
+                                </button>
+                            </div>
+                        </div>
+
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th style="width:50px;">Possédé</th>
+                                    <th>Nom</th>
+                                    <th>Étape</th>
+                                    <th>Zones</th>
+                                    <th>Donjons</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr ng-repeat="monster in monsters track by monster.id"
+                                    ng-class="{success: appCtrl.isOwned(monster)}">
+
+                                    <td ng-click="$event.stopPropagation()" style="width: 160px; vertical-align: middle;">
+                                        <div style="display: flex; align-items: center; gap: 4px;">
+                                            <button class="btn btn-xs btn-default" 
+                                                    style="height: 26px;" 
+                                                    ng-click="appCtrl.minMonster(monster)">min</button>
+                                                    
+                                            <button class="btn btn-xs btn-default" 
+                                                    style="height: 26px;" 
+                                                    ng-click="appCtrl.maxMonster(monster)">max</button>
+                                                    
+                                            <input type="number"
+                                                min="0"
+                                                max="{{appCtrl.nbPersos}}"
+                                                style="width: 45px; height: 26px; padding: 2px 5px;"
+                                                class="form-control input-sm"
+                                                ng-model="monster._count"
+                                                ng-change="appCtrl.setCount(monster, monster._count)"/>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <i class="glyphicon glyphicon-star" ng-if="monster.type == 'boss'"></i>
+                                        <i class="glyphicon glyphicon-fire" ng-if="monster.type == 'archi'"></i>
+                                        {{ monster.name }}
+                                    </td>
+                                    <td>{{ monster.step }}</td>
+                                    <td>
+                                        <span class="label label-primary" 
+                                            ng-repeat="zone in monster.zones" 
+                                            ng-click="$event.stopPropagation(); appCtrl.goToSorting(1, zone)" 
+                                            style="cursor: pointer; display: inline-block; margin-bottom: 2px;">
+                                            {{ zone }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="label label-info" 
+                                            ng-repeat="d in monster.donjon" 
+                                            ng-click="$event.stopPropagation(); appCtrl.goToSorting(4, d)" 
+                                            style="cursor: pointer; display: inline-block; margin-bottom: 2px;">
+                                            {{ d }}
+                                        </span>
                                     </td>
                                 </tr>
                             </tbody>
@@ -263,7 +685,7 @@
                 <div class="modal-body">
                     <div class="form-group">
                         <label for="inputSave">Sauvegarde actuelle</label>
-                        <input type="text" name="save" id="inputSave" class="form-control" ng-model="appCtrl.saveData" />
+                        <input type="text" class="form-control" ng-value="appCtrl.getFullSave()" readonly onclick="this.select()" />
                     </div>
 
                     <hr />
@@ -364,5 +786,27 @@
     <script src="https://cdn.jsdelivr.net/angular.locker/2.0.4/angular-locker.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js" integrity="sha384-0mSbJDEHialfmuBBQP6A4Qrprq5OVfW37PRR3j5ELqxss1yVqOtnepnHVP9aJ7xS" crossorigin="anonymous"></script>
     <script src="app.js" type="text/javascript"></script>
+    <script>
+    $(document).on('click', function (e) {
+        var $nav = $('.navbar-collapse');
+        var $toggle = $('.navbar-toggle');
+
+        if (
+            $nav.hasClass('in') &&
+            !$nav.is(e.target) &&
+            $nav.has(e.target).length === 0 &&
+            !$toggle.is(e.target)
+        ) {
+            $toggle.click();
+        }
+    });
+
+    // Ferme aussi quand on clique sur un lien du menu
+    $('.navbar-collapse a').on('click', function () {
+        if ($('.navbar-toggle').is(':visible')) {
+            $('.navbar-toggle').click();
+        }
+    });
+    </script>
 </body>
 </html>
